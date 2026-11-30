@@ -699,17 +699,15 @@ describe('Presentation props', () => {
     const slider = getSlider();
     expect(slider).toHaveClass('custom-rating');
     expect(getStars()[0]).toHaveAttribute('width', '40');
-    expect(getStars()[0]).toHaveStyle({ width: 'var(--stars-rating-size)' });
+    // JSDOM 31 resolves this custom property before jest-dom inspects it.
+    // Read the declaration itself so the test covers the component contract.
+    expect(getStars()[0].style.width).toBe('var(--stars-rating-size)');
     expect(slider.style.getPropertyValue('--stars-rating-size')).toBe('40px');
     expect(slider.style.getPropertyValue('--stars-rating-gap')).toBe('8px');
 
     const wrappers = slider.querySelectorAll('span.star');
-    expect(wrappers[0]).toHaveStyle({
-      paddingInlineEnd: 'var(--stars-rating-gap)',
-    });
-    expect(wrappers[2]).not.toHaveStyle({
-      paddingInlineEnd: 'var(--stars-rating-gap)',
-    });
+    expect(wrappers[0].style.paddingInlineEnd).toBe('var(--stars-rating-gap)');
+    expect(wrappers[2].style.paddingInlineEnd).toBe('');
   });
 
   test('forwards refs and safe native span attributes', () => {
@@ -753,10 +751,10 @@ describe('Presentation props', () => {
     // JSDOM does not implement the browser's keyboard focus modality.
     const matches = vi.spyOn(getSlider(), 'matches').mockReturnValue(true);
     await user.tab();
-    expect(getSlider()).toHaveStyle({
-      outline: '2px solid var(--stars-rating-focus-color, highlight)',
-      'outline-offset': '2px',
-    });
+    expect(getSlider().style.outline).toBe(
+      '2px solid var(--stars-rating-focus-color, highlight)',
+    );
+    expect(getSlider().style.outlineOffset).toBe('2px');
     matches.mockRestore();
   });
 
