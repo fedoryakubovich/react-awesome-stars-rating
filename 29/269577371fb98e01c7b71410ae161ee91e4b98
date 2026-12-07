@@ -1,0 +1,19 @@
+e2e/mobile.spec.ts
+  s_9508b090248ffe::t_3a14cd0670486e 127-130
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "29269577371fb98e01c7b71410ae161ee91e4b98",
+  "prompts": {},
+  "sessions": {
+    "s_9508b090248ffe": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a04f25-34da-78a3-bf93-07fd50323a27",
+        "model": "unknown"
+      },
+      "human_author": "Fedor Yakubovich <f.yakubovich@gmail.com>"
+    }
+  }
+}
