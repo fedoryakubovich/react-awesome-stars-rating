@@ -124,7 +124,10 @@ test('Storybook starts responsive on phones and its mobile menu works', async ({
       .getByRole('dialog', { name: 'Menu', exact: true })
       .getByRole('button', { name: 'Close menu', exact: true }),
   ).toBeVisible();
-  await page.getByRole('link', { name: 'Read Only', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Menu', exact: true })
+    .getByRole('row', { name: /^Read Only\./ })
+    .click();
   await expect(
     page.frameLocator('#storybook-preview-iframe').getByRole('slider'),
   ).toHaveAttribute('aria-readonly', 'true');

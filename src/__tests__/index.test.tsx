@@ -705,7 +705,7 @@ describe('Presentation props', () => {
     expect(slider.style.getPropertyValue('--stars-rating-size')).toBe('40px');
     expect(slider.style.getPropertyValue('--stars-rating-gap')).toBe('8px');
 
-    const wrappers = slider.querySelectorAll('span.star');
+    const wrappers = slider.querySelectorAll<HTMLSpanElement>('span.star');
     expect(wrappers[0].style.paddingInlineEnd).toBe('var(--stars-rating-gap)');
     expect(wrappers[2].style.paddingInlineEnd).toBe('');
   });
