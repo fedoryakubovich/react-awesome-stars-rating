@@ -417,8 +417,9 @@ Pre-commit (Husky) runs lint-staged (Oxlint + Oxfmt on staged files) and commitl
 
 Browser failures retain screenshots, traces and an HTML report in GitHub Actions
 artifacts for seven days. Local browser tests require `npx playwright install`.
-Development and release tooling use the Node 22 version in `.nvmrc`; consumer
-compatibility is tested separately.
+Development tooling uses the Node 22 version in `.nvmrc`; the release job runs
+on Node 26 (required by `semantic-release` 26), and consumer compatibility is
+tested separately.
 
 Published-release verification cryptographically checks the Sigstore signature
 and transparency proofs, requires this repository's `ci.yml` identity on `main`,

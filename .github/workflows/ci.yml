@@ -142,12 +142,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      # npm authenticates this workflow through the package's trusted publisher
-      # configuration. Do not add registry-url or NODE_AUTH_TOKEN here because
-      # either would override OIDC with token authentication.
+      # semantic-release 26 requires Node >= 26.13, while dev/build jobs stay on
+      # .nvmrc. npm authenticates this workflow through the package's trusted
+      # publisher configuration; do not add registry-url or NODE_AUTH_TOKEN here
+      # because either would override OIDC with token authentication.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version-file: .nvmrc
+          node-version: '26'
           cache: npm
       - run: node scripts/ci-install.mjs
       - run: npm run build
