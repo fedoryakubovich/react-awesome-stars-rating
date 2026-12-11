@@ -700,6 +700,8 @@ describe('Presentation props', () => {
     expect(slider).toHaveClass('custom-rating');
     expect(getStars()[0]).toHaveAttribute('width', '40');
     expect(getStars()[0]).toHaveAttribute('aria-hidden', 'true');
+    // JSDOM 31 resolves this custom property before jest-dom inspects it.
+    // Read the declaration itself so the test covers the component contract.
     expect(getStars()[0].style.width).toBe('var(--stars-rating-size)');
     expect(slider.style.getPropertyValue('--stars-rating-size')).toBe('40px');
     expect(slider.style.getPropertyValue('--stars-rating-gap')).toBe('8px');
