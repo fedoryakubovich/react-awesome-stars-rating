@@ -4,11 +4,10 @@
 
 When generating or suggesting commit messages (including in Source Control, Generate Commit Message, or any commit UI):
 
-1. Follow the format and rules in `.cursor/rules/commit-messages.mdc`
-2. Use **Conventional Commits** — messages must pass `commitlint` in this project
-3. **Subject line**: max 100 characters
-4. **Body lines**: max 120 characters per line — split long lines or use short bullets
-5. Use imperative mood: "add" not "added", "fix" not "fixed"
+1. Use **Conventional Commits** — messages must pass `commitlint` in this project
+2. **Subject line**: max 100 characters
+3. **Body lines**: max 120 characters per line — split long lines or use short bullets
+4. Use imperative mood: "add" not "added", "fix" not "fixed"
 
 If the message has a body with multiple bullet points, keep each bullet under 120 characters. Example:
 

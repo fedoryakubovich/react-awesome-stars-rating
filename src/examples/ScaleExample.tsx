@@ -24,7 +24,7 @@ const ScaleExample = () => {
               <div key={size} className="text-center">
                 <ReactStarsRating
                   value={4}
-                  isEdit={false}
+                  readOnly
                   size={size}
                   ariaLabel={`Sample rating at ${size} pixels`}
                 />

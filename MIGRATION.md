@@ -13,17 +13,17 @@ does not need to change:
 
 The breaking changes are all in packaging.
 
-### React 19 is required, and React is now a peer dependency
+### React 18 or 19 is required, and React is now a peer dependency
 
 0.x declared `react` and `react-dom` as **runtime dependencies** (`^17.0.2`),
-which could install a second copy of React alongside your own. 1.0 declares them
-as peer dependencies and requires React 19 or newer.
+which could install a second copy of React alongside your own. 1.x declares them
+as peer dependencies and supports React 18 and React 19.
 
 ```bash
-npm install react@^19 react-dom@^19 react-awesome-stars-rating
+npm install react react-dom react-awesome-stars-rating
 ```
 
-If you are still on React 16, 17 or 18, stay on `0.16.2`.
+If you are still on React 16 or 17, stay on `0.16.2`.
 
 ### Entry points moved
 

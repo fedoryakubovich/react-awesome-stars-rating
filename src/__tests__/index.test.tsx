@@ -699,17 +699,14 @@ describe('Presentation props', () => {
     const slider = getSlider();
     expect(slider).toHaveClass('custom-rating');
     expect(getStars()[0]).toHaveAttribute('width', '40');
-    expect(getStars()[0]).toHaveStyle({ width: 'var(--stars-rating-size)' });
+    expect(getStars()[0]).toHaveAttribute('aria-hidden', 'true');
+    expect(getStars()[0].style.width).toBe('var(--stars-rating-size)');
     expect(slider.style.getPropertyValue('--stars-rating-size')).toBe('40px');
     expect(slider.style.getPropertyValue('--stars-rating-gap')).toBe('8px');
 
-    const wrappers = slider.querySelectorAll('span.star');
-    expect(wrappers[0]).toHaveStyle({
-      paddingInlineEnd: 'var(--stars-rating-gap)',
-    });
-    expect(wrappers[2]).not.toHaveStyle({
-      paddingInlineEnd: 'var(--stars-rating-gap)',
-    });
+    const wrappers = slider.querySelectorAll<HTMLSpanElement>('span.star');
+    expect(wrappers[0].style.paddingInlineEnd).toBe('var(--stars-rating-gap)');
+    expect(wrappers[2].style.paddingInlineEnd).toBe('');
   });
 
   test('forwards refs and safe native span attributes', () => {
@@ -753,23 +750,30 @@ describe('Presentation props', () => {
     // JSDOM does not implement the browser's keyboard focus modality.
     const matches = vi.spyOn(getSlider(), 'matches').mockReturnValue(true);
     await user.tab();
-    expect(getSlider()).toHaveStyle({
-      outline: '2px solid var(--stars-rating-focus-color, highlight)',
-      'outline-offset': '2px',
-    });
+    expect(getSlider().style.outline).toBe(
+      '2px solid var(--stars-rating-focus-color, highlight)',
+    );
+    expect(getSlider().style.outlineOffset).toBe('2px');
+    expect(
+      getSlider().style.getPropertyValue('--stars-rating-focus-color'),
+    ).toBe('purple');
     matches.mockRestore();
   });
 
   test('paints the stars with the given colors', () => {
     render(
-      <ReactStarsRating value={1} primaryColor="red" secondaryColor="blue" />,
+      <ReactStarsRating value={1.5} primaryColor="red" secondaryColor="blue" />,
     );
+
+    const polygons = getSlider().querySelectorAll('polygon');
+    expect(polygons[0]).toHaveAttribute('fill', 'red');
+    expect(polygons[1].getAttribute('fill')).toMatch(/^url\(#halfId-/);
+    expect(polygons[2]).toHaveAttribute('fill', 'blue');
 
     const stops = getSlider().querySelectorAll('stop');
     const colors = [...stops].map((stop) => stop.getAttribute('stop-color'));
 
-    expect(colors).toContain('red');
-    expect(colors).toContain('blue');
+    expect(colors).toEqual(['red', 'blue']);
   });
 
   test('normalizes invalid values and whole-star presentation', () => {

@@ -106,7 +106,7 @@ const Examples = () => (
             <ReactStarsRating
               id="hero"
               value={4.5}
-              isEdit={false}
+              readOnly
               size={52}
               style={{ '--stars-rating-size': 'clamp(24px, 8vw, 52px)' }}
               starGap={6}

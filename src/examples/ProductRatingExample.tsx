@@ -20,7 +20,7 @@ const AVERAGE = 4.5;
 const ProductRatingExample = () => (
   <Card
     title="Product summary"
-    description="A read-only rating with isEdit={false}: no hover, no focus, no keyboard."
+    description="A read-only rating with readOnly: no hover, no focus, no keyboard."
   >
     <div className="flex items-center gap-4">
       <p className="font-display text-4xl text-slate-900">
@@ -29,7 +29,7 @@ const ProductRatingExample = () => (
       <div>
         <ReactStarsRating
           value={AVERAGE}
-          isEdit={false}
+          readOnly
           size={22}
           starGap={2}
           ariaLabel={`Average rating ${AVERAGE} out of 5`}
@@ -59,7 +59,7 @@ const ProductRatingExample = () => (
           <div className="flex items-center gap-2">
             <ReactStarsRating
               value={review.rating}
-              isEdit={false}
+              readOnly
               size={14}
               ariaLabel={`${review.author} rated ${review.rating} out of 5`}
             />

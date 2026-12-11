@@ -36,20 +36,19 @@ const TanStackFormExample = () => {
         >
           {(field) => (
             <div>
-              <label
-                htmlFor="tanstack-rating"
-                className="text-sm text-slate-700"
-              >
+              <p id="tanstack-rating-label" className="text-sm text-slate-700">
                 Rating:{' '}
                 <span className="font-medium">
                   {field.state.value.toFixed(1)}
                 </span>
-              </label>
+              </p>
               <div className="mt-2">
                 <ReactStarsRating
                   id="tanstack-rating"
+                  ariaLabelledBy="tanstack-rating-label"
                   value={field.state.value}
                   onChange={field.handleChange}
+                  onBlur={field.handleBlur}
                   isHalf
                   size={28}
                 />

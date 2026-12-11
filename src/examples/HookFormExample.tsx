@@ -25,7 +25,7 @@ const HookFormExample = () => {
     window.alert(JSON.stringify(data, null, 2));
   };
 
-  // eslint-disable-next-line react-hooks/incompatible-library -- demo: watch for display only
+  // oxlint-disable-next-line react/incompatible-library -- demo: watch for display only
   const rating = watch('rating') ?? 0;
 
   return (
@@ -40,9 +40,9 @@ const HookFormExample = () => {
         className="mt-6 flex flex-1 flex-col space-y-4"
       >
         <div>
-          <label htmlFor="rhf" className="text-sm text-slate-700">
+          <p id="rhf-rating-label" className="text-sm text-slate-700">
             Rating: <span className="font-medium">{rating.toFixed(1)}</span>
-          </label>
+          </p>
           <div className="mt-2">
             <Controller
               control={control}
@@ -50,11 +50,14 @@ const HookFormExample = () => {
               rules={{ min: 1 }}
               render={({ field }) => (
                 <ReactStarsRating
+                  ref={field.ref}
                   value={field.value}
                   onChange={field.onChange}
+                  onBlur={field.onBlur}
                   isHalf
                   size={28}
                   id="rhf"
+                  ariaLabelledBy="rhf-rating-label"
                 />
               )}
             />
@@ -67,11 +70,11 @@ const HookFormExample = () => {
         </div>
 
         <div className="flex-1">
-          <label className="text-sm text-slate-700" htmlFor="feedback">
+          <label className="text-sm text-slate-700" htmlFor="rhf-feedback">
             Feedback
           </label>
           <textarea
-            id="feedback"
+            id="rhf-feedback"
             {...register('feedback', { required: true })}
             className="mt-2 w-full rounded-2xl border border-slate-200 bg-white p-3 text-sm text-slate-900 outline-none focus:border-ember-500 focus:ring-2 focus:ring-ember-500/20"
             rows={2}

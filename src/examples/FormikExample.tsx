@@ -37,19 +37,21 @@ const FormikExample = () => {
         {({ errors, touched, values }) => (
           <Form className="mt-6 flex flex-1 flex-col space-y-4">
             <div>
-              <label htmlFor="formik" className="text-sm text-slate-700">
+              <p id="formik-rating-label" className="text-sm text-slate-700">
                 Rating:{' '}
                 <span className="font-medium">{values.rating.toFixed(1)}</span>
-              </label>
+              </p>
               <div className="mt-2">
                 <Field name="rating">
                   {({ field, form }: FieldProps<number>) => (
                     <ReactStarsRating
                       value={field.value}
                       onChange={(next) => form.setFieldValue('rating', next)}
+                      onBlur={() => form.setFieldTouched('rating', true)}
                       isHalf
                       size={28}
                       id="formik"
+                      ariaLabelledBy="formik-rating-label"
                     />
                   )}
                 </Field>
@@ -60,12 +62,15 @@ const FormikExample = () => {
             </div>
 
             <div className="flex-1">
-              <label className="text-sm text-slate-700" htmlFor="feedback">
+              <label
+                className="text-sm text-slate-700"
+                htmlFor="formik-feedback"
+              >
                 Feedback
               </label>
               <Field
                 as="textarea"
-                id="feedback"
+                id="formik-feedback"
                 name="feedback"
                 rows={2}
                 placeholder="Share your feedback"

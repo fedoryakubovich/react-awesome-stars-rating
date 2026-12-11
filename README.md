@@ -45,7 +45,7 @@ React 19 no longer publishes UMD builds, so load the package as a module:
   import ReactStarsRating from 'https://esm.sh/react-awesome-stars-rating';
 
   createRoot(document.getElementById('root')).render(
-    React.createElement(ReactStarsRating, { value: 3.5, isEdit: false }),
+    React.createElement(ReactStarsRating, { value: 3.5, readOnly: true }),
   );
 </script>
 ```
@@ -391,8 +391,8 @@ npm run dev          # demo app
 npm run storybook    # Storybook
 npm run test         # Vitest
 npm run coverage     # Vitest with coverage thresholds
-npm run lint         # ESLint
-npm run format       # Prettier check
+npm run lint         # Oxlint
+npm run format       # Oxfmt check
 npm run typecheck    # TypeScript
 npm run build        # library build (ESM + CJS + UMD + types) → dist/
 npm run verify:package # render every entry point from dist/
@@ -404,7 +404,7 @@ npm run verify:site  # public demo + Storybook smoke tests (requires Chromium/ne
 npm run build:site   # demo site → dist-site/
 ```
 
-Pre-commit (Husky) runs lint-staged (Prettier + ESLint on staged files) and commitlint (Conventional Commits).
+Pre-commit (Husky) runs lint-staged (Oxlint + Oxfmt on staged files) and commitlint (Conventional Commits).
 
 ## CI / Releases
 
