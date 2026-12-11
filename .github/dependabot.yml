@@ -53,6 +53,7 @@ updates:
           - jsdom
           - axe-core
           - '@axe-core/*'
+          - fast-check
       build:
         patterns:
           - vite
