@@ -42,19 +42,26 @@ const Playground = () => {
   const [size, setSize] = useState(36);
   const [starGap, setStarGap] = useState(6);
   const [isHalf, setIsHalf] = useState(true);
-  const [isEdit, setIsEdit] = useState(true);
+  const [readOnly, setReadOnly] = useState(false);
+  const [disabled, setDisabled] = useState(false);
+  const [isRtl, setIsRtl] = useState(false);
   const [isArrowSubmit, setIsArrowSubmit] = useState(false);
   const [palette, setPalette] = useState(PALETTES[0]);
 
+  const clampedValue = Math.min(value, count);
+  const displayedValue = isHalf ? clampedValue : Math.round(clampedValue);
+
   const snippet = [
     '<ReactStarsRating',
-    `  value={${value}}`,
+    `  value={${displayedValue}}`,
     '  onChange={setValue}',
     `  count={${count}}`,
     `  size={${size}}`,
     `  starGap={${starGap}}`,
     `  isHalf={${isHalf}}`,
-    `  isEdit={${isEdit}}`,
+    readOnly ? '  readOnly' : null,
+    disabled ? '  disabled' : null,
+    isRtl ? '  dir="rtl"' : null,
     isArrowSubmit ? '  isArrowSubmit' : null,
     `  primaryColor="${palette.primary}"`,
     `  hoverColor="${palette.hover}"`,
@@ -66,7 +73,9 @@ const Playground = () => {
 
   const toggles = [
     { label: 'Half stars', value: isHalf, set: setIsHalf },
-    { label: 'Editable', value: isEdit, set: setIsEdit },
+    { label: 'Read-only', value: readOnly, set: setReadOnly },
+    { label: 'Disabled', value: disabled, set: setDisabled },
+    { label: 'RTL', value: isRtl, set: setIsRtl },
     { label: 'Arrow submits', value: isArrowSubmit, set: setIsArrowSubmit },
   ];
 
@@ -86,13 +95,15 @@ const Playground = () => {
           >
             <ReactStarsRating
               id="playground"
-              value={value}
+              value={displayedValue}
               onChange={setValue}
               count={count}
               size={size}
               starGap={starGap}
               isHalf={isHalf}
-              isEdit={isEdit}
+              readOnly={readOnly}
+              disabled={disabled}
+              dir={isRtl ? 'rtl' : 'ltr'}
               isArrowSubmit={isArrowSubmit}
               primaryColor={palette.primary}
               hoverColor={palette.hover}
@@ -102,7 +113,7 @@ const Playground = () => {
           <p className="mt-4 text-sm text-slate-600">
             Value{' '}
             <span className="font-medium text-slate-900">
-              {value.toFixed(1)}
+              {displayedValue.toFixed(1)}
             </span>{' '}
             of {count}
           </p>

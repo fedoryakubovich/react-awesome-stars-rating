@@ -5,14 +5,15 @@ import {
   useEffect,
   useId,
   useImperativeHandle,
-  useMemo,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
   type CSSProperties,
   type FocusEvent,
+  type ForwardRefExoticComponent,
   type KeyboardEvent,
   type PointerEvent,
+  type RefAttributes,
 } from 'react';
 
 import Star from './star';
@@ -207,7 +208,9 @@ const normalizeValue = (value: number, count: number, isHalf: boolean) => {
  * <ReactStarsRating value={value} onChange={setValue} isHalf size={32} />
  * ```
  */
-const ReactStarsRating = forwardRef<HTMLSpanElement, ReactStarsRatingProps>(
+const ReactStarsRating: ForwardRefExoticComponent<
+  ReactStarsRatingProps & RefAttributes<HTMLSpanElement>
+> = forwardRef<HTMLSpanElement, ReactStarsRatingProps>(
   function ReactStarsRating(
     {
       id,
@@ -241,6 +244,7 @@ const ReactStarsRating = forwardRef<HTMLSpanElement, ReactStarsRatingProps>(
   ) {
     const isRtl = dir === 'rtl';
     const isEditable = isEdit && !readOnly;
+    const isInteractive = isEditable && !disabled;
     const normalizedCount = normalizeCount(count);
     const normalizedSize = normalizeDimension(size, 25, Number.EPSILON);
     const normalizedGap = normalizeDimension(starGap, 0);
@@ -267,17 +271,28 @@ const ReactStarsRating = forwardRef<HTMLSpanElement, ReactStarsRatingProps>(
     useImperativeHandle(forwardedRef, () => containerRef.current!, []);
     // Synchronize the preview's source, not just its rendered value. Otherwise
     // an A -> B -> A controlled update can resurrect the old preview for A.
-    if (displayState.sourceValue !== committedValue) {
+    // Also clear any active preview when the control becomes non-interactive.
+    if (
+      displayState.sourceValue !== committedValue ||
+      (!isInteractive &&
+        (displayState.displayValue !== committedValue ||
+          hoverValue !== null ||
+          isFocusVisible))
+    ) {
       setDisplayState({
         sourceValue: committedValue,
         displayValue: committedValue,
       });
       setHoverValue(null);
+      if (!isInteractive) {
+        setIsFocusVisible(false);
+      }
     }
     const displayValue =
-      displayState.sourceValue === committedValue
+      isInteractive && displayState.sourceValue === committedValue
         ? displayState.displayValue
         : committedValue;
+    const activeHoverValue = isInteractive ? hoverValue : null;
     const setDisplayValue = (nextValue: number) => {
       setDisplayState({
         sourceValue: committedValue,
@@ -285,9 +300,7 @@ const ReactStarsRating = forwardRef<HTMLSpanElement, ReactStarsRatingProps>(
       });
     };
 
-    const fullId = useMemo(() => `fullId-${resolvedId}`, [resolvedId]);
-    const halfId = useMemo(() => `halfId-${resolvedId}`, [resolvedId]);
-    const noneId = useMemo(() => `noneId-${resolvedId}`, [resolvedId]);
+    const halfId = `halfId-${resolvedId}`;
 
     useEffect(() => {
       pendingKeyboardValueRef.current = null;
@@ -301,12 +314,13 @@ const ReactStarsRating = forwardRef<HTMLSpanElement, ReactStarsRatingProps>(
       const associatedForm = form
         ? document.getElementById(form)
         : containerRef.current?.closest('form');
-      let mounted = true;
+      let resetTimer: ReturnType<typeof setTimeout> | undefined;
       const handleReset = (event: Event) => {
         // Browsers may flush microtasks between native listeners. Wait for the
         // next task so React/ancestor listeners have time to cancel the reset.
-        setTimeout(() => {
-          if (!mounted || event.defaultPrevented) return;
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          if (event.defaultPrevented) return;
           const resetValue = normalizeValue(
             defaultValue,
             normalizedCount,
@@ -325,7 +339,7 @@ const ReactStarsRating = forwardRef<HTMLSpanElement, ReactStarsRatingProps>(
 
       associatedForm?.addEventListener('reset', handleReset);
       return () => {
-        mounted = false;
+        clearTimeout(resetTimer);
         associatedForm?.removeEventListener('reset', handleReset);
       };
     }, [defaultValue, form, isControlled, isHalf, normalizedCount]);
@@ -388,8 +402,8 @@ const ReactStarsRating = forwardRef<HTMLSpanElement, ReactStarsRatingProps>(
       setDisplayValue(nextValue);
     };
 
-    const handlePointerLeave = (event: PointerEvent<SVGSVGElement>) => {
-      if (!isEditable || disabled || event.buttons !== 0) {
+    const handlePointerLeave = (event: PointerEvent<HTMLSpanElement>) => {
+      if (!isInteractive || event.buttons !== 0) {
         return;
       }
 
@@ -477,6 +491,8 @@ const ReactStarsRating = forwardRef<HTMLSpanElement, ReactStarsRatingProps>(
         isHalf,
       );
 
+      setHoverValue(null);
+
       if (clampedNextValue === displayValue) {
         return;
       }
@@ -492,9 +508,11 @@ const ReactStarsRating = forwardRef<HTMLSpanElement, ReactStarsRatingProps>(
     };
 
     const updateValueByStep = (delta: number) => {
-      const normalizedValue =
-        displayValue % 1 === 0.5 ? displayValue : Math.round(displayValue);
-      updateValueFromKeyboard(normalizedValue + delta);
+      const step = Math.abs(delta);
+      const steps = displayValue / step;
+      const nextSteps =
+        delta > 0 ? Math.floor(steps + 1e-9) + 1 : Math.ceil(steps - 1e-9) - 1;
+      updateValueFromKeyboard(nextSteps * step);
     };
 
     // Only attached while editing is enabled, so no isEdit guard is needed.
@@ -555,16 +573,14 @@ const ReactStarsRating = forwardRef<HTMLSpanElement, ReactStarsRatingProps>(
               size={normalizedSize}
               isHalf={isHalf}
               isRtl={isRtl}
-              fullId={fullId}
+              idPrefix={resolvedId}
               halfId={halfId}
-              noneId={noneId}
               primaryColor={primaryColor}
               secondaryColor={secondaryColor}
               hoverColor={hoverColor}
-              hoverValue={hoverValue}
+              hoverValue={activeHoverValue}
               committedValue={committedValue}
               onPointerMove={(event) => handlePointerMove(event, index)}
-              onPointerLeave={handlePointerLeave}
               onPointerDown={(event) => handlePointerDown(event, index)}
               onPointerUp={(event) => handlePointerUp(event, index)}
               onPointerCancel={handlePointerCancel}
@@ -574,18 +590,18 @@ const ReactStarsRating = forwardRef<HTMLSpanElement, ReactStarsRatingProps>(
         );
       });
 
-    const interactiveProps = isEditable && !disabled;
-
     const clampedValue = normalizeValue(displayValue, normalizedCount, isHalf);
     const handleFocus = (event: FocusEvent<HTMLSpanElement>) => {
-      setIsFocusVisible(event.currentTarget.matches(':focus-visible'));
+      setIsFocusVisible(
+        isInteractive && event.currentTarget.matches(':focus-visible'),
+      );
       onFocus?.(event);
     };
     const containerStyle = {
-      ...(isEditable ? styles.activeContainer : styles.inActiveContainer),
+      ...(isInteractive ? styles.activeContainer : styles.inActiveContainer),
       '--stars-rating-gap': `${normalizedGap}px`,
       '--stars-rating-size': `${normalizedSize}px`,
-      ...(isFocusVisible
+      ...(isInteractive && isFocusVisible
         ? {
             outline: '2px solid var(--stars-rating-focus-color, highlight)',
             outlineOffset: 2,
@@ -610,8 +626,9 @@ const ReactStarsRating = forwardRef<HTMLSpanElement, ReactStarsRatingProps>(
         aria-orientation="horizontal"
         aria-readonly={!isEditable}
         aria-disabled={disabled || undefined}
-        tabIndex={interactiveProps ? 0 : -1}
-        onKeyDown={interactiveProps ? handleKeyDown : undefined}
+        tabIndex={isInteractive ? 0 : -1}
+        onKeyDown={isInteractive ? handleKeyDown : undefined}
+        onPointerLeave={handlePointerLeave}
         onBlur={handleBlur}
         onFocus={handleFocus}
         style={containerStyle}

@@ -699,6 +699,7 @@ describe('Presentation props', () => {
     const slider = getSlider();
     expect(slider).toHaveClass('custom-rating');
     expect(getStars()[0]).toHaveAttribute('width', '40');
+    expect(getStars()[0]).toHaveAttribute('aria-hidden', 'true');
     // JSDOM 31 resolves this custom property before jest-dom inspects it.
     // Read the declaration itself so the test covers the component contract.
     expect(getStars()[0].style.width).toBe('var(--stars-rating-size)');
@@ -755,19 +756,26 @@ describe('Presentation props', () => {
       '2px solid var(--stars-rating-focus-color, highlight)',
     );
     expect(getSlider().style.outlineOffset).toBe('2px');
+    expect(
+      getSlider().style.getPropertyValue('--stars-rating-focus-color'),
+    ).toBe('purple');
     matches.mockRestore();
   });
 
   test('paints the stars with the given colors', () => {
     render(
-      <ReactStarsRating value={1} primaryColor="red" secondaryColor="blue" />,
+      <ReactStarsRating value={1.5} primaryColor="red" secondaryColor="blue" />,
     );
+
+    const polygons = getSlider().querySelectorAll('polygon');
+    expect(polygons[0]).toHaveAttribute('fill', 'red');
+    expect(polygons[1].getAttribute('fill')).toMatch(/^url\(#halfId-/);
+    expect(polygons[2]).toHaveAttribute('fill', 'blue');
 
     const stops = getSlider().querySelectorAll('stop');
     const colors = [...stops].map((stop) => stop.getAttribute('stop-color'));
 
-    expect(colors).toContain('red');
-    expect(colors).toContain('blue');
+    expect(colors).toEqual(['red', 'blue']);
   });
 
   test('normalizes invalid values and whole-star presentation', () => {

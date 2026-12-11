@@ -166,3 +166,100 @@ test('RTL reverses horizontal arrows, pointer halves and SVG fill direction', ()
   fireEvent.pointerUp(star, { ...pointer, clientX: 65 });
   expect(slider).toHaveAttribute('aria-valuenow', '3');
 });
+
+test('keyboard navigation clears hoverColor preview so visuals stay in sync', () => {
+  render(
+    <ReactStarsRating
+      value={2}
+      primaryColor="orange"
+      hoverColor="cyan"
+      secondaryColor="grey"
+    />,
+  );
+  const slider = screen.getByRole('slider');
+  const star = setup();
+
+  fireEvent.pointerMove(star, { ...pointer, buttons: 0, clientX: 85 });
+  expect(slider).toHaveAttribute('aria-valuenow', '3');
+  expect(slider.querySelectorAll('[id*="-hover-"]').length).toBeGreaterThan(0);
+
+  fireEvent.keyDown(slider, { key: 'ArrowRight' });
+  expect(slider).toHaveAttribute('aria-valuenow', '3.5');
+  expect(slider.querySelectorAll('[id*="-hover-"]')).toHaveLength(0);
+});
+
+test('moving across star gaps keeps preview active until leaving the container', () => {
+  render(<ReactStarsRating value={1} starGap={12} isHalf={false} />);
+  const slider = screen.getByRole('slider');
+  const star = setup();
+
+  fireEvent.pointerMove(star, { ...pointer, buttons: 0, clientX: 85 });
+  expect(slider).toHaveAttribute('aria-valuenow', '3');
+
+  // Leaving a single SVG into the container gap keeps the preview active.
+  fireEvent.pointerOut(star, { buttons: 0, relatedTarget: slider });
+  fireEvent.pointerLeave(star, { buttons: 0, relatedTarget: slider });
+  expect(slider).toHaveAttribute('aria-valuenow', '3');
+
+  // Leaving the rating container restores the committed value.
+  fireEvent.pointerOut(slider, { buttons: 0, relatedTarget: document.body });
+  fireEvent.pointerLeave(slider, { buttons: 0, relatedTarget: document.body });
+  expect(slider).toHaveAttribute('aria-valuenow', '1');
+});
+
+test('becoming disabled or readOnly clears an active hover preview', () => {
+  const { rerender } = render(
+    <ReactStarsRating
+      value={1}
+      hoverColor="cyan"
+      primaryColor="orange"
+      secondaryColor="grey"
+    />,
+  );
+  const slider = screen.getByRole('slider');
+  const star = setup();
+
+  fireEvent.pointerMove(star, { ...pointer, buttons: 0, clientX: 85 });
+  expect(slider).toHaveAttribute('aria-valuenow', '3');
+  expect(slider.querySelectorAll('[id*="-hover-"]').length).toBeGreaterThan(0);
+
+  rerender(
+    <ReactStarsRating
+      value={1}
+      disabled
+      hoverColor="cyan"
+      primaryColor="orange"
+      secondaryColor="grey"
+    />,
+  );
+  expect(slider).toHaveAttribute('aria-valuenow', '1');
+  expect(slider.querySelectorAll('[id*="-hover-"]')).toHaveLength(0);
+
+  // Re-enabling does not resurrect the old hover preview.
+  rerender(
+    <ReactStarsRating
+      value={1}
+      hoverColor="cyan"
+      primaryColor="orange"
+      secondaryColor="grey"
+    />,
+  );
+  expect(slider).toHaveAttribute('aria-valuenow', '1');
+  expect(slider.querySelectorAll('[id*="-hover-"]')).toHaveLength(0);
+});
+
+test('keyboard arrows step to the nearest grid value without skipping from arbitrary decimals', () => {
+  const { rerender } = render(<ReactStarsRating value={3.2} isHalf />);
+  const slider = screen.getByRole('slider');
+
+  fireEvent.keyDown(slider, { key: 'ArrowLeft' });
+  expect(slider).toHaveAttribute('aria-valuenow', '3');
+
+  rerender(<ReactStarsRating value={3.7} isHalf />);
+  fireEvent.keyDown(slider, { key: 'ArrowRight' });
+  expect(slider).toHaveAttribute('aria-valuenow', '4');
+
+  rerender(<ReactStarsRating value={3.7} isHalf />);
+  fireEvent.keyDown(slider, { key: 'ArrowLeft' });
+  expect(slider).toHaveAttribute('aria-valuenow', '3.5');
+});

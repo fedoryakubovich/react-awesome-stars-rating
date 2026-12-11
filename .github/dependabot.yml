@@ -17,14 +17,8 @@ updates:
     # Keep unsupported toolchain majors from repeatedly opening PRs that cannot
     # pass CI. Remove an entry once its blocker ships support:
     # - eslint: eslint-plugin-react does not accept the next major yet.
-    # - conventional-changelog-conventionalcommits: the next major needs
-    #   conventional-changelog-writer@9, which
-    #   @semantic-release/release-notes-generator does not use yet.
     ignore:
       - dependency-name: eslint
-        update-types:
-          - version-update:semver-major
-      - dependency-name: conventional-changelog-conventionalcommits
         update-types:
           - version-update:semver-major
     # Every dependency here is a devDependency: react and react-dom are peers,
@@ -59,6 +53,7 @@ updates:
           - jsdom
           - axe-core
           - '@axe-core/*'
+          - fast-check
       build:
         patterns:
           - vite

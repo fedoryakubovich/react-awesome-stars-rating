@@ -3,14 +3,12 @@ import type { PointerEvent } from 'react';
 import Gradient from './gradient';
 
 type StarProps = {
-  viewBox?: string;
   size: number;
   primaryColor: string;
   secondaryColor: string;
   hoverColor?: string;
   hoverValue?: number | null;
   committedValue?: number;
-  onPointerLeave?: (event: PointerEvent<SVGSVGElement>) => void;
   onPointerMove?: (event: PointerEvent<SVGSVGElement>) => void;
   onPointerDown?: (event: PointerEvent<SVGSVGElement>) => void;
   onPointerUp?: (event: PointerEvent<SVGSVGElement>) => void;
@@ -18,20 +16,15 @@ type StarProps = {
   isHalf: boolean;
   isRtl: boolean;
   onLostPointerCapture?: (event: PointerEvent<SVGSVGElement>) => void;
-  fill?: string;
   index: number;
   value: number;
-  offset?: number;
-  fullId: string;
+  idPrefix: string;
   halfId: string;
-  noneId: string;
 };
 
 const StarSVG = ({
-  viewBox = '0 0 306 306',
   size,
   onPointerMove,
-  onPointerLeave,
   onPointerDown,
   onPointerUp,
   onPointerCancel,
@@ -45,37 +38,34 @@ const StarSVG = ({
   hoverColor,
   hoverValue = null,
   committedValue = value,
-  fill,
-  offset = 50,
-  fullId,
+  idPrefix,
   halfId,
-  noneId,
 }: StarProps) => {
-  let computedFill = fill;
-  const hoverGradientId = `${fullId}-hover-${index}`;
+  const hoverGradientId = `${idPrefix}-hover-${index}`;
+  const isPartial = isHalf && index > value && index - 1 < value;
 
+  let computedFill: string;
   if (hoverColor && hoverValue !== null) {
     computedFill = `url(#${hoverGradientId})`;
   } else if (index <= value) {
-    computedFill = `url(#${fullId})`;
-  } else if (isHalf && Math.ceil(value) === index) {
+    computedFill = primaryColor;
+  } else if (isPartial) {
     computedFill = `url(#${halfId})`;
   } else {
-    computedFill = `url(#${noneId})`;
+    computedFill = secondaryColor;
   }
 
   return (
     <svg
+      aria-hidden="true"
       width={size}
       style={{
         forcedColorAdjust: 'auto',
         width: 'var(--stars-rating-size)',
         transform: isRtl ? 'scaleX(-1)' : undefined,
       }}
-      viewBox={viewBox}
+      viewBox="0 0 306 306"
       xmlns="http://www.w3.org/2000/svg"
-      xmlnsXlink="http://www.w3.org/1999/xlink"
-      onPointerLeave={onPointerLeave}
       onPointerMove={onPointerMove}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
@@ -85,12 +75,10 @@ const StarSVG = ({
       <Gradient
         primaryColor={primaryColor}
         secondaryColor={secondaryColor}
-        offset={offset}
         index={index}
         value={value}
-        fullId={fullId}
         halfId={halfId}
-        noneId={noneId}
+        isPartial={isPartial}
         hoverColor={hoverColor}
         hoverValue={hoverValue}
         committedValue={committedValue}
