@@ -1,9 +1,5 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "jsPlugins": [
-    { "name": "react-legacy", "specifier": "eslint-plugin-react" },
-    { "name": "react-hooks-legacy", "specifier": "eslint-plugin-react-hooks" }
-  ],
   "settings": { "react": { "version": "19.3" } },
   "plugins": ["unicorn"],
   "categories": {
@@ -24,8 +20,7 @@
     "storybook-static",
     "playwright-report",
     "test-results",
-    "*.config.cjs",
-    ".eslintcache"
+    "*.config.cjs"
   ],
   "rules": {
     "constructor-super": "error",
@@ -98,9 +93,6 @@
         ".storybook/**/*.ts"
       ],
       "rules": {
-        "react-legacy/no-deprecated": "error",
-        "react-hooks-legacy/config": "error",
-        "react-hooks-legacy/gating": "error",
         "no-array-constructor": "error",
         "no-unused-expressions": "error",
         "react/display-name": "error",

@@ -56,9 +56,44 @@ jobs:
           path: artifacts/react-awesome-stars-rating-0.0.0-development.tgz
           if-no-files-found: error
 
-  browser-test:
+  browser-matrix:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ['chromium', 'firefox', 'webkit']
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: node scripts/ci-install.mjs
+      - name: Install Playwright browser
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: npx playwright install --with-deps "$BROWSER"
+      - name: Run browser E2E tests
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: npm run test:e2e -- --project="$BROWSER"
+      - name: Preserve browser failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-failure-diagnostics-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  next-consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -71,20 +106,20 @@ jobs:
             package-lock.json
             fixtures/next-consumer/package-lock.json
       - run: node scripts/ci-install.mjs
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:e2e
+      - run: npx playwright install --with-deps chromium
       - name: Verify installed Next.js App Router consumer
         run: npm run test:next
-      - name: Preserve browser failure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: browser-failure-diagnostics
-          path: |
-            playwright-report/
-            test-results/
-          retention-days: 7
-          if-no-files-found: ignore
+
+  browser-test:
+    if: always()
+    needs: [browser-matrix, next-consumer]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every browser and Next.js check to pass
+        run: >-
+          test "${{ needs.browser-matrix.result }}" = success &&
+          test "${{ needs.next-consumer.result }}" = success
 
   consumer-matrix:
     needs: build-test
