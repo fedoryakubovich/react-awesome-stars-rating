@@ -25,9 +25,9 @@ try {
       'exhaustive-deps',
     ],
     [
-      'deprecated.tsx',
-      'import React from "react"; export const Component = React.createClass({ render() { return null; } });',
-      'no-deprecated',
+      'find-dom-node.tsx',
+      'import { findDOMNode } from "react-dom"; export function readNode(el: unknown) { return findDOMNode(el as never); }',
+      'no-find-dom-node',
     ],
   ];
   for (const [name, source, rule] of cases) {

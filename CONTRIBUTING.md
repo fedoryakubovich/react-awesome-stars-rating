@@ -85,12 +85,11 @@ rules. `no-undef` and `react/require-render-return` are explicitly enabled even
 though the migrator classifies them as nursery rules. React's version setting
 is 19.3 (our development dependency); the consumer peer range still includes 18.
 
-Three rules remain JavaScript plugins: `react-legacy/no-deprecated` and
-`react-hooks-legacy/config` / `gating`. Keep `eslint-plugin-react`,
-`eslint-plugin-react-hooks`, and their ESLint 9 peer dependency until native
-equivalents are available. We do not run ESLint separately. Oxlint's JS plugin
-API is alpha, so run `npm run verify:lint` when updating tooling. No custom
-plugins are authored here, so `@oxlint/plugins` is unnecessary.
+All active JavaScript, TypeScript, React, Hooks and accessibility rules run
+natively in Oxlint without ESLint or JS plugins. Deprecated React APIs are
+caught by strict TypeScript (`@types/react`) and native Oxlint rules such as
+`react/no-find-dom-node` and `react/no-string-refs`. Run `npm run verify:lint`
+when updating linting tooling.
 
 The migration intentionally omits `no-dupe-args` and `no-octal` (syntax errors
 in our strict ES modules), `react/jsx-uses-react` (automatic JSX transform), and
