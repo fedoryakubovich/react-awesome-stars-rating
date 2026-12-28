@@ -32,18 +32,6 @@ covered separately by installed-consumer tests.
 | `npm run build`         | Build ESM + CJS + UMD to `dist/`    |
 | `npm run build:site`    | Build demo site to `dist-site/`     |
 
-## A note on `conventional-commits-filter`
-
-It appears in `devDependencies` but nothing in this repository imports it.
-`@commitlint/cli` pulls in `@conventional-changelog/git-client`, which declares
-an optional peer dependency on `conventional-commits-filter@^6`, while
-`@semantic-release/commit-analyzer` still requires `^5`. `npm install` leaves
-the optional peer unmet, but `npm ci` treats it as required and fails with
-`EUSAGE`. Depending on `^6` explicitly puts version 6 at the root for
-commitlint and lets npm nest version 5 under semantic-release, so both work.
-
-Remove it only once `@semantic-release/commit-analyzer` moves to `^6`.
-
 ## Consumer and accessibility validation
 
 `npm run test:next` packs the library, installs it into a temporary Next.js
@@ -114,14 +102,15 @@ Oxlint migration. CI checks all PR targets, including stacked tooling PRs.
 
 ## Releases
 
-Releases are fully automated with **semantic-release** on push to `main`:
+Releases are fully automated by `scripts/release.mjs` on push to `main`:
 
-- Versions and GitHub release notes are derived from Conventional Commits.
+- Versions and GitHub release notes are derived from Conventional Commits via `@semantic-release/commit-analyzer` and `@semantic-release/release-notes-generator`.
 - No manual tags or changesets: merge to `main` with `feat:` / `fix:` / `BREAKING CHANGE:` etc. to trigger a release.
-- npm authentication uses trusted publishing (OIDC); the release workflow does not consume an npm token.
+- npm authentication uses trusted publishing (OIDC) through the runner's `npm publish --provenance`; the release workflow does not consume an npm token.
 - `CHANGELOG.md` is retained as historical documentation and is not modified during publishing, so a failed npm publication cannot leave a partial release commit on `main`.
-- The manifest uses `0.0.0-development` intentionally. Semantic-release sets
-  the real version only in the package it publishes.
+- The manifest uses `0.0.0-development` intentionally. `scripts/release.mjs` sets
+  the real version only temporarily while publishing and restores the manifest
+  immediately afterward.
 
 ## Issues
 
