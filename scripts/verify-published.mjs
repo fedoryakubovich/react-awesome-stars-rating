@@ -30,11 +30,15 @@ const run = (command, args, options = {}) => {
 const packageSpec = `react-awesome-stars-rating@${version}`;
 let bundle;
 
-for (let attempt = 1; attempt <= 10; attempt += 1) {
+// npm's attestation CDN can take ~30–60s to propagate right after publish.
+for (let attempt = 1; attempt <= 24; attempt += 1) {
   try {
     const response = await fetch(
       `https://registry.npmjs.org/-/npm/v1/attestations/${packageSpec}`,
-      { signal: AbortSignal.timeout(30000) },
+      {
+        headers: { 'cache-control': 'no-cache' },
+        signal: AbortSignal.timeout(30000),
+      },
     );
     assert.ok(response.ok, `attestations endpoint returned ${response.status}`);
     const data = await response.json();
@@ -49,8 +53,8 @@ for (let attempt = 1; attempt <= 10; attempt += 1) {
     bundle = provenance[0].bundle;
     break;
   } catch (error) {
-    if (attempt === 10) throw error;
-    await delay(3_000);
+    if (attempt === 24) throw error;
+    await delay(5_000);
   }
 }
 
