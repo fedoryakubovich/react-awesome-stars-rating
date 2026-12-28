@@ -169,18 +169,15 @@ jobs:
     permissions:
       contents: write
       id-token: write
-      # semantic-release opens an issue when a release fails; without this it
-      # cannot, and masks the real error with a 403.
-      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      # semantic-release 26 requires Node >= 26.13, while dev/build jobs stay on
-      # .nvmrc. npm authenticates this workflow through the package's trusted
-      # publisher configuration; do not add registry-url or NODE_AUTH_TOKEN here
-      # because either would override OIDC with token authentication.
+      # Node 26 ships a recent npm CLI with OIDC trusted publishing support and
+      # matches the release-analyzer engines requirement, while dev/build jobs
+      # stay on .nvmrc. Do not add registry-url or NODE_AUTH_TOKEN here because
+      # either would override OIDC with token authentication.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '26'
@@ -188,17 +185,14 @@ jobs:
       - run: node scripts/ci-install.mjs
       - run: npm run build
       - name: Release
+        id: release
         run: npm run release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           NPM_CONFIG_PROVENANCE: true
-      - name: Resolve released version
-        id: released
-        run: |
-          VERSION="$(git tag --points-at HEAD --list 'v*' | sed -n '1s/^v//p')"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Verify published npm package and provenance
-        if: steps.released.outputs.version != ''
+        if: steps.release.outputs.version != ''
         env:
           EXPECTED_COMMIT: ${{ github.sha }}
-        run: npm run verify:published -- "${{ steps.released.outputs.version }}"
+        run: npm run verify:published -- "${{ steps.release.outputs.version }}"

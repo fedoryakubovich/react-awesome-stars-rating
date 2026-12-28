@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -41,14 +41,20 @@ try {
   } else {
     const packDirectory = await mkdtemp(join(tmpdir(), 'stars-rating-pack-'));
     workspaces.push(packDirectory);
-    const packOutput = run(
+    run(
       'npm',
-      ['pack', '--silent', '--json', '--pack-destination', packDirectory],
+      ['pack', '--silent', '--pack-destination', packDirectory],
       projectRoot,
     );
-    const jsonStart = packOutput.lastIndexOf('\n[');
-    assert.notEqual(jsonStart, -1, 'npm pack did not return JSON metadata');
-    const [{ filename }] = JSON.parse(packOutput.slice(jsonStart + 1));
+    const tarballs = (await readdir(packDirectory)).filter((name) =>
+      name.endsWith('.tgz'),
+    );
+    assert.equal(
+      tarballs.length,
+      1,
+      `Expected one tarball in ${packDirectory}`,
+    );
+    const [filename] = tarballs;
     tarballPath = join(packDirectory, filename);
   }
 

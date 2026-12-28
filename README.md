@@ -410,7 +410,7 @@ Pre-commit (Husky) runs lint-staged (Oxlint + Oxfmt on staged files) and commitl
 
 - **CI** — on push/PR to `main`: format, lint, commitlint, typecheck, tests, coverage, build, package verification, publint/attw, size budgets, Storybook and site builds.
 - **Deploy** — Vercel builds the demo site on every push (see `vercel.json`), serving Storybook at `/storybook`.
-- **Release** — [semantic-release](https://github.com/semantic-release/semantic-release) on push to `main`: analyzes Conventional Commits, publishes to npm and creates a GitHub release.
+- **Release** — `scripts/release.mjs` on push to `main`: analyzes Conventional Commits with `@semantic-release/commit-analyzer` and `@semantic-release/release-notes-generator`, publishes with the runner's `npm publish --provenance`, and creates the Git tag and GitHub release via `gh`.
 - **Recovery** — the manually dispatched `Verify or repair a published release` workflow verifies an exact npm version and its provenance, and can recreate a missing GitHub release only when its tag already exists.
 - **Security** — CodeQL and OpenSSF Scorecard publish findings to GitHub code scanning; dependency review checks pull requests for vulnerable dependencies.
 - **Documentation health** — changed documentation/check scripts, pushes to `main`, a weekly schedule and manual runs check README links and the deployed demo/Storybook. These external-service checks are separate from release gates. If npm's website blocks automated requests, the check explicitly reports that limitation and verifies the package through the registry instead.
@@ -418,8 +418,8 @@ Pre-commit (Husky) runs lint-staged (Oxlint + Oxfmt on staged files) and commitl
 Browser failures retain screenshots, traces and an HTML report in GitHub Actions
 artifacts for seven days. Local browser tests require `npx playwright install`.
 Development tooling uses the Node 22 version in `.nvmrc`; the release job runs
-on Node 26 (required by `semantic-release` 26), and consumer compatibility is
-tested separately.
+on Node 26 (for system npm OIDC publishing and the release analyzer), and
+consumer compatibility is tested separately.
 
 Published-release verification cryptographically checks the Sigstore signature
 and transparency proofs, requires this repository's `ci.yml` identity on `main`,

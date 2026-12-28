@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -42,14 +42,12 @@ try {
   console.log(
     'Packing the library and preparing an isolated Next.js consumer.',
   );
-  const output = run(
-    'npm',
-    ['pack', '--json', '--pack-destination', directory],
-    root,
+  run('npm', ['pack', '--pack-destination', directory], root);
+  const tarballs = (await readdir(directory)).filter((name) =>
+    name.endsWith('.tgz'),
   );
-  const [{ filename }] = JSON.parse(
-    output.slice(output.lastIndexOf('\n[') + 1),
-  );
+  assert.equal(tarballs.length, 1, `Expected one tarball in ${directory}`);
+  const [filename] = tarballs;
   await cp(join(root, 'fixtures/next-consumer'), app, { recursive: true });
   run('npm', ['ci', '--prefer-offline', '--no-fund']);
   run('npm', [
