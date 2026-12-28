@@ -4,6 +4,7 @@ on:
   push:
     branches: ['main']
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   # Started by post-merge-checks.yml after a bot merge, which fires no push event.
   workflow_dispatch:
 
@@ -37,6 +38,11 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: npm run commitlint -- --from="$BASE_SHA" --to=HEAD
+      - name: Validate pull request title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | npm run commitlint
       - run: npm run typecheck
       - run: npm run verify:release
       - run: npm run coverage
