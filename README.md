@@ -164,14 +164,21 @@ so form libraries can mark the field touched with its latest value.
 When `readOnly` is `true` the control is inert regardless of `isArrowSubmit`: no hover preview, no keyboard, `tabIndex={-1}`, and `aria-readonly="true"`. The older `isEdit={false}` API remains supported but is deprecated.
 
 The slider explicitly reports `aria-orientation="horizontal"`. Use
-`getValueText` to localize its spoken value:
+`getValueText` to localize its spoken value or announce an unrated `0` state:
 
 ```tsx
 <ReactStarsRating
   value={2.5}
-  getValueText={(value, count) => `${value} von ${count} Sternen`}
+  getValueText={(value, count) =>
+    value === 0 ? 'Not rated' : `${value} out of ${count} stars`
+  }
 />
 ```
+
+For WCAG 2.2 AA target-size compliance (`24×24px` minimum interactive hit area),
+prefer `size={48}` (or `--stars-rating-size: 3rem`) when `isHalf` is enabled so
+each half star is at least `24px` wide, or `size={24}` or larger when
+`isHalf={false}`.
 
 ### Right-to-left layouts
 

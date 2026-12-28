@@ -302,9 +302,31 @@ const ReactStarsRating: ForwardRefExoticComponent<
 
     const halfId = `halfId-${resolvedId}`;
 
+    const isHovering = activeHoverValue !== null;
+
     useEffect(() => {
       pendingKeyboardValueRef.current = null;
     }, [committedValue]);
+
+    useEffect(() => {
+      if (!isHovering) {
+        return;
+      }
+
+      const clearHover = () => {
+        activePointerRef.current = null;
+        setHoverValue(null);
+        setDisplayState({
+          sourceValue: committedValue,
+          displayValue: committedValue,
+        });
+      };
+
+      window.addEventListener('blur', clearHover);
+      return () => {
+        window.removeEventListener('blur', clearHover);
+      };
+    }, [isHovering, committedValue]);
 
     useEffect(() => {
       if (isControlled) {
@@ -413,11 +435,14 @@ const ReactStarsRating: ForwardRefExoticComponent<
 
     const handleBlur = (event: FocusEvent<HTMLSpanElement>) => {
       setIsFocusVisible(false);
+      setHoverValue(null);
       const pendingValue = pendingKeyboardValueRef.current;
       pendingKeyboardValueRef.current = null;
 
       if (isEditable && !disabled && pendingValue !== null) {
         commitValue(pendingValue);
+      } else if (hoverValue !== null) {
+        setDisplayValue(committedValue);
       }
       onBlur?.(event);
     };
@@ -598,15 +623,18 @@ const ReactStarsRating: ForwardRefExoticComponent<
       onFocus?.(event);
     };
     const containerStyle = {
-      ...(isInteractive ? styles.activeContainer : styles.inActiveContainer),
+      ...styles.container,
+      cursor: disabled ? 'not-allowed' : isEditable ? 'pointer' : 'default',
       '--stars-rating-gap': `${normalizedGap}px`,
       '--stars-rating-size': `${normalizedSize}px`,
-      ...(isInteractive && isFocusVisible
-        ? {
-            outline: '2px solid var(--stars-rating-focus-color, highlight)',
-            outlineOffset: 2,
-          }
-        : undefined),
+      ...(isInteractive
+        ? isFocusVisible
+          ? {
+              outline: '2px solid var(--stars-rating-focus-color, highlight)',
+              outlineOffset: 2,
+            }
+          : undefined
+        : { outline: 0 }),
       ...style,
     } as ReactStarsRatingStyle;
 

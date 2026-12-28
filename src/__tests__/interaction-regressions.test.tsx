@@ -263,3 +263,61 @@ test('keyboard arrows step to the nearest grid value without skipping from arbit
   fireEvent.keyDown(slider, { key: 'ArrowLeft' });
   expect(slider).toHaveAttribute('aria-valuenow', '3.5');
 });
+
+test('window blur and slider blur clear an active hover preview', () => {
+  render(
+    <ReactStarsRating
+      value={1}
+      hoverColor="cyan"
+      primaryColor="orange"
+      secondaryColor="grey"
+    />,
+  );
+  const slider = screen.getByRole('slider');
+  const star = setup();
+
+  fireEvent.pointerMove(star, { ...pointer, buttons: 0, clientX: 85 });
+  expect(slider).toHaveAttribute('aria-valuenow', '3');
+  expect(slider.querySelectorAll('[id*="-hover-"]').length).toBeGreaterThan(0);
+
+  fireEvent.blur(window);
+  expect(slider).toHaveAttribute('aria-valuenow', '1');
+  expect(slider.querySelectorAll('[id*="-hover-"]')).toHaveLength(0);
+
+  fireEvent.focus(slider);
+  fireEvent.pointerMove(star, { ...pointer, buttons: 0, clientX: 85 });
+  expect(slider).toHaveAttribute('aria-valuenow', '3');
+
+  fireEvent.blur(slider);
+  expect(slider).toHaveAttribute('aria-valuenow', '1');
+  expect(slider.querySelectorAll('[id*="-hover-"]')).toHaveLength(0);
+});
+
+test('window blur during an active pointer drag cancels the gesture', () => {
+  const onChange = vi.fn();
+  render(<ReactStarsRating value={1} onChange={onChange} />);
+  const slider = screen.getByRole('slider');
+  const star = setup();
+
+  fireEvent.pointerDown(star, pointer);
+  expect(slider).toHaveAttribute('aria-valuenow', '2.5');
+
+  fireEvent.blur(window);
+  fireEvent.pointerUp(star, pointer);
+  expect(onChange).not.toHaveBeenCalled();
+  expect(slider).toHaveAttribute('aria-valuenow', '1');
+});
+
+test('applies appropriate cursor styles for interactive, readOnly and disabled states', () => {
+  const { rerender } = render(<ReactStarsRating value={2} />);
+  expect(screen.getByRole('slider').style.cursor).toBe('pointer');
+
+  rerender(<ReactStarsRating value={2} readOnly />);
+  expect(screen.getByRole('slider').style.cursor).toBe('default');
+
+  rerender(<ReactStarsRating value={2} disabled />);
+  expect(screen.getByRole('slider').style.cursor).toBe('not-allowed');
+
+  rerender(<ReactStarsRating value={2} style={{ cursor: 'grab' }} />);
+  expect(screen.getByRole('slider').style.cursor).toBe('grab');
+});
